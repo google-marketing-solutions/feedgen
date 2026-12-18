@@ -210,9 +210,19 @@ export const CONFIG = {
     location: 'global',
     locations: ['global', 'eu', 'us'],
     modelFamilies: ['♊ Gemini'],
-    models: ['gemini-3.8-flash'],
+    models: ['gemini-3.8-flash', 'gemini-4-hydrogen'],
+    defaultMaxOutputTokens: 65536,
     modelPricing: [
       ['♊ Gemini', 'gemini-3.8-flash', 0.0015, 0.0075, 0.0015, 167232, 65536],
+      [
+        '♊ Gemini',
+        'gemini-4-hydrogen',
+        0.0015,
+        0.0075,
+        0.00168,
+        1048576,
+        65536,
+      ],
     ],
     maxRetries: 3,
     quotaLimitDelay: 30 * 1000, // 30s
