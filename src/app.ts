@@ -112,18 +112,21 @@ export function init(): void {
     cell,
     values,
     defaultValue,
+    allowInvalid = false,
   }: {
     cell: string;
     values: readonly string[];
     defaultValue: string;
+    allowInvalid?: boolean;
   }) => {
     const range = sheet.getRange(cell);
     const rule = SpreadsheetApp.newDataValidation()
       .requireValueInList([...values], true)
-      .setAllowInvalid(false)
+      .setAllowInvalid(allowInvalid)
       .build();
     range.setDataValidation(rule);
-    if (!values.includes(String(range.getValue()).trim())) {
+    const currentValue = String(range.getValue()).trim();
+    if (!currentValue || (!allowInvalid && !values.includes(currentValue))) {
       range.setValue(defaultValue);
     }
   };
@@ -148,6 +151,7 @@ export function init(): void {
     cell: 'D5',
     values: CONFIG.vertexAi.models,
     defaultValue: CONFIG.vertexAi.models[0],
+    allowInvalid: true,
   });
   setDropdown({
     cell: 'I5',
@@ -364,6 +368,13 @@ function getConfigSheetValue(field: { row: number; col: number }) {
     field.row,
     field.col
   );
+}
+
+function getMaxOutputTokens(field: { row: number; col: number }): number {
+  const parsed = Number(getConfigSheetValue(field));
+  return Number.isFinite(parsed) && parsed > 0
+    ? Math.floor(parsed)
+    : CONFIG.vertexAi.defaultMaxOutputTokens;
 }
 
 /**
@@ -751,10 +762,8 @@ function fetchTitleGenerationData(
             CONFIG.userSettings.title.modelParameters.temperature
           )
         ),
-        maxOutputTokens: Number(
-          getConfigSheetValue(
-            CONFIG.userSettings.title.modelParameters.maxOutputTokens
-          )
+        maxOutputTokens: getMaxOutputTokens(
+          CONFIG.userSettings.title.modelParameters.maxOutputTokens
         ),
         topK: Number(
           getConfigSheetValue(CONFIG.userSettings.title.modelParameters.topK)
@@ -821,10 +830,8 @@ function fetchDescriptionGenerationData(
             CONFIG.userSettings.description.modelParameters.temperature
           )
         ),
-        maxOutputTokens: Number(
-          getConfigSheetValue(
-            CONFIG.userSettings.description.modelParameters.maxOutputTokens
-          )
+        maxOutputTokens: getMaxOutputTokens(
+          CONFIG.userSettings.description.modelParameters.maxOutputTokens
         ),
         topK: Number(
           getConfigSheetValue(
